@@ -122,28 +122,43 @@ document.getElementById("send-whatsapp-btn").addEventListener("click", () => {
     showMessage("Função de envio via WhatsApp desativada no ambiente acadêmico para proteção de dados.");
 });
 
+// Retorna false se a chave PIX não estiver configurada (venda não deve ser registrada)
 function checkoutPIX(total) {
+    const key = (businessConfig.key || "").trim();
+    if (!key || key === "CHAVE_EXEMPLO") {
+        showMessage("⚠️ Configure sua chave PIX na aba Configurações antes de receber via PIX.");
+        return false;
+    }
+
     // 1. Atualiza valor na tela
     document.getElementById("pix-amount").innerText = `R$ ${total.toFixed(2)}`;
-    
+
     // 2. Limpa o QR Code antigo
     const qrcodeContainer = document.getElementById("qrcode-container");
     qrcodeContainer.innerHTML = "";
 
-    // 3. Gera um QR Code com texto falso/seguro (NÃO é a sua payload real)
+    // 3. Gera o QR Code com o payload PIX real (BR Code)
+    const payload = buildPixPayload({
+        key: key,
+        name: businessConfig.name,
+        city: businessConfig.city,
+        amount: total
+    });
+
     new QRCode(qrcodeContainer, {
-        text: "TCC_SIMULACAO_PIX_TEXTO_GENERICO_SEM_VALOR_REAL",
+        text: payload,
         width: 256,
         height: 256,
         colorDark: "#000000",
         colorLight: "#ffffff",
-        correctLevel: 0
+        correctLevel: QRCode.CorrectLevel.M
     });
 
     // 4. Mostra o modal (Exatamente igual ao seu print)
     const pixModal = document.getElementById("pix-modal");
     pixModal.classList.remove("hidden");
     pixModal.classList.add("flex");
+    return true;
 }
 
 // Fechar modal PIX

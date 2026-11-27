@@ -67,8 +67,8 @@ document.getElementById("finalize-btn").addEventListener("click", () => {
         }
         change = amountPaid - total;
     } else if (paymentMethod === "PIX") {
-        // Exibe o QR Code Mockado
-        checkoutPIX(total); 
+        // Exibe o QR Code PIX; sem chave configurada, não registra a venda
+        if (!checkoutPIX(total)) return;
     }
 
     // Salva a venda no histórico
