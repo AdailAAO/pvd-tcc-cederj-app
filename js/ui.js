@@ -175,3 +175,56 @@ if(btnWhatsapp) {
         }
     });
 }
+// --- FUNÇÃO DO PIX  ---
+window.checkoutPIX = function(total) {
+    // Puxa a chave configurada no armazenamento
+    const key = (businessConfig.key || "").trim();
+    
+    // Proteção: Obriga a cadastrar uma chave real na aba Ajustes
+    if (!key || key === "CHAVE_EXEMPLO") {
+        if (typeof showMessage === "function") {
+            showMessage("⚠️ Configure sua chave PIX na aba Ajustes antes de receber via PIX.");
+        }
+        return false;
+    }
+
+    // 1. Atualiza valor na tela do QR Code
+    const pixAmountEl = document.getElementById("pix-amount");
+    if (pixAmountEl) pixAmountEl.innerText = `R$ ${total.toFixed(2)}`;
+
+    // 2. Limpa o QR Code antigo para não sobrepor
+    const qrcodeContainer = document.getElementById("qrcode-container");
+    if (qrcodeContainer) qrcodeContainer.innerHTML = "";
+
+    // 3. Gera o QR Code com o payload PIX real
+    try {
+        const payload = buildPixPayload({
+            key: key,
+            name: businessConfig.name,
+            city: businessConfig.city,
+            amount: total
+        });
+
+        if (typeof QRCode !== "undefined") {
+            new QRCode(qrcodeContainer, {
+                text: payload,
+                width: 256,
+                height: 256,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+    } catch (e) {
+        console.error("Erro ao gerar QR Code:", e);
+    }
+
+    // 4. Mostra o modal do PIX
+    const pixModal = document.getElementById("pix-modal");
+    if (pixModal) {
+        pixModal.classList.remove("hidden");
+        pixModal.classList.add("flex");
+    }
+    
+    return true;
+};
