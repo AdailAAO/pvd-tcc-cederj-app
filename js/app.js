@@ -26,19 +26,27 @@ document.addEventListener('click', function(event) {
         if (event.target.closest('#tab-config')) switchTab("config");
 
         // --- 2. ADICIONAR ITEM (PDV) ---
-        if (event.target.closest('#add-item-btn')) {
+const productCodeInput = document.getElementById("product-code");
+if(productCodeInput) {
+    productCodeInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
             const code = document.getElementById("product-code").value.trim();
-            const qty = parseInt(document.getElementById("quantity").value);
+            const qty = parseInt(document.getElementById("quantity").value) || 1;
+            
+            // Usa a função correta do pdv.js
             if (typeof addItemToCart === "function") {
                 if (addItemToCart(code, qty)) {
-                    renderItemList();
+                    if (typeof renderItemList === "function") renderItemList();
                     document.getElementById("product-code").value = "";
                     document.getElementById("quantity").value = "1";
                 } else {
-                    showMessage("Produto não encontrado.");
+                    if (typeof showMessage === "function") showMessage("Produto não encontrado.");
                 }
             }
         }
+    });
+}
 
         // --- 3. FINALIZAR VENDA ---
         if (event.target.closest('#finalize-btn')) {
