@@ -152,3 +152,46 @@ document.addEventListener('click', function(event) {
         }
     }
 });
+// --- Evento: Salvar Novo Produto no Catálogo (Gerir) ---
+const saveProdBtn = document.getElementById("save-prod-btn");
+if(saveProdBtn) {
+    saveProdBtn.addEventListener("click", () => {
+        const codeInput = document.getElementById("prod-code-input");
+        const nameInput = document.getElementById("prod-name-input");
+        const priceInput = document.getElementById("prod-price-input");
+        
+        const code = codeInput.value.trim();
+        const name = nameInput.value.trim();
+        const price = parseFloat(priceInput.value);
+        
+        if (!code || !name || isNaN(price)) {
+            showMessage("⚠️ Preencha todos os campos corretamente!");
+            return;
+        }
+
+        // Atualiza a variável e guarda os dados
+        products[code] = { name: name, price: price };
+        saveData();
+        renderProductsTable();
+        
+        // Limpa os campos do formulário
+        codeInput.value = "";
+        nameInput.value = "";
+        priceInput.value = "";
+        
+        showMessage("✅ Produto salvo com sucesso!");
+    });
+}
+
+// --- Evento: Salvar Configurações (Ajustes) ---
+const saveConfigBtn = document.getElementById("save-config-btn");
+if(saveConfigBtn) {
+    saveConfigBtn.addEventListener("click", () => {
+        businessConfig.name = document.getElementById("cfg-name").value.trim();
+        businessConfig.key = document.getElementById("cfg-key").value.trim();
+        businessConfig.city = document.getElementById("cfg-city").value.trim();
+        
+        saveData();
+        showMessage("✅ Configurações salvas no armazenamento local!");
+    });
+}
