@@ -154,7 +154,7 @@ document.addEventListener('click', function(event) {
 });
 // --- Evento: Salvar Novo Produto no Catálogo (Gerir) ---
 const saveProdBtn = document.getElementById("save-prod-btn");
-if(saveProdBtn) {
+if (saveProdBtn) {
     saveProdBtn.addEventListener("click", () => {
         const codeInput = document.getElementById("prod-code-input");
         const nameInput = document.getElementById("prod-name-input");
@@ -165,33 +165,58 @@ if(saveProdBtn) {
         const price = parseFloat(priceInput.value);
         
         if (!code || !name || isNaN(price)) {
-            showMessage("⚠️ Preencha todos os campos corretamente!");
+            if (typeof showMessage === "function") showMessage("⚠️ Preencha todos os campos corretamente!");
             return;
         }
 
-        // Atualiza a variável e guarda os dados
-        products[code] = { name: name, price: price };
-        saveData();
-        renderProductsTable();
+        // Usa window para acessar a variável global products de outro arquivo
+        if (typeof window.products !== "undefined") {
+            window.products[code] = { name: name, price: price };
+        }
+
+        if (typeof window.saveData === "function") {
+            window.saveData();
+        }
+        
+        if (typeof window.renderProductsTable === "function") {
+            window.renderProductsTable();
+        }
         
         // Limpa os campos do formulário
         codeInput.value = "";
         nameInput.value = "";
         priceInput.value = "";
         
-        showMessage("✅ Produto salvo com sucesso!");
+        if (typeof showMessage === "function") showMessage("✅ Produto salvo com sucesso!");
     });
 }
 
 // --- Evento: Salvar Configurações (Ajustes) ---
 const saveConfigBtn = document.getElementById("save-config-btn");
-if(saveConfigBtn) {
+if (saveConfigBtn) {
     saveConfigBtn.addEventListener("click", () => {
-        businessConfig.name = document.getElementById("cfg-name").value.trim();
-        businessConfig.key = document.getElementById("cfg-key").value.trim();
-        businessConfig.city = document.getElementById("cfg-city").value.trim();
+        const nameVal = document.getElementById("cfg-name").value.trim();
+        const keyVal = document.getElementById("cfg-key").value.trim();
+        const cityVal = document.getElementById("cfg-city").value.trim();
         
-        saveData();
-        showMessage("✅ Configurações salvas no armazenamento local!");
+        // Usa window para acessar a configuração global
+        if (typeof window.businessConfig !== "undefined") {
+            window.businessConfig.name = nameVal;
+            window.businessConfig.key = keyVal;
+            window.businessConfig.city = cityVal;
+        } else {
+            // Fallback caso a variável não esteja exposta
+            window.businessConfig = { name: nameVal, key: keyVal, city: cityVal };
+        }
+        
+        if (typeof window.saveData === "function") {
+            window.saveData();
+        }
+        
+        if (typeof showMessage === "function") {
+            showMessage("✅ Configurações salvas no armazenamento local!");
+        } else {
+            alert("✅ Configurações salvas no armazenamento local!");
+        }
     });
 }
